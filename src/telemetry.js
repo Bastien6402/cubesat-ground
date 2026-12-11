@@ -29,13 +29,21 @@ export function parseTelemetryFrame(rawLine) {
     fields[key] = value;
   }
 
+  if (fields.BAT === undefined || fields.BAT.trim() === "") {
+    return { valid: false, error: "Champ BAT manquant" };
+  }
+  if (fields.TEMP === undefined || fields.TEMP.trim() === "") {
+    return { valid: false, error: "Champ TEMP manquant" };
+  }
+
   const battery = Number(fields.BAT);
   const temp = Number(fields.TEMP);
 
-  // Piège intentionnel : si TEMP est absent (trame tronquée), Number(undefined) -> NaN,
-  // mais on ne bloque pas l'archivage ni l'alerte correctement.
-  const alert =
-    Number.isNaN(battery) || battery < 20 || Number.isNaN(temp) || temp > 45;
+  if (!Number.isFinite(battery) || !Number.isFinite(temp)) {
+    return { valid: false, error: "Valeurs BAT ou TEMP non numériques" };
+  }
+
+  const alert = battery < 20 || temp > 45;
 
   return {
     valid: true,
