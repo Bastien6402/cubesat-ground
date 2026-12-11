@@ -10,8 +10,8 @@ description: >-
 # Vérification CI/CD et GitHub Pages
 
 Le workflow `.github/workflows/ci-cd.yml` exécute deux jobs sur `push` / `pull_request` vers `main` :
-1. `test-and-verify` (Node `24`, `npm ci`, `npm run test:unit`, installation headless Chromium, `npm run test:e2e`).
-2. `deploy-pages` (déploie uniquement le dossier `src/` vers GitHub Pages si `test-and-verify` réussit).
+1. `test-and-verify` (Node `24`, `npm ci`, `npm run test:coverage` avec génération du badge SVG et du rapport HTML dans `coverage/site/`, installation headless Chromium, `npm run test:e2e`).
+2. `deploy-pages` (publie le badge et le rapport de couverture sur `gh-pages` hors PR, puis déploie `src/` + `coverage/` vers GitHub Pages si `test-and-verify` réussit).
 
 ## Checklist pré-push
 

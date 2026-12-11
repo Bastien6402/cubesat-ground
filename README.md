@@ -1,5 +1,7 @@
 # Station Sol CubeSat 3U - MVP (Atelier DevOps)
 
+[![Couverture des tests](https://github.com/Bastien6402/cubesat-ground/raw/gh-pages/badges/coverage.svg?raw=true)](https://bastien6402.github.io/cubesat-ground/coverage/)
+
 Application web statique (Vanilla JS, ES Modules) simulant l'interface de réception, de décodage et d'archivage de télémétrie de la station sol du projet CubeSat 3U.
 
 Ce dépôt sert de base à un atelier :
@@ -15,6 +17,8 @@ cubesat-ground-mvp/
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml          # Pipeline CI/CD (tests unitaires, E2E, déploiement Pages)
+├── scripts/
+│   └── coverage-report.mjs    # Parsing LCOV, génération du badge SVG et rapport HTML
 ├── src/
 │   ├── index.html             # Interface opérateur de la station sol
 │   ├── styles.css             # Feuille de styles
@@ -22,7 +26,8 @@ cubesat-ground-mvp/
 │   └── telemetry.js           # Décodage des trames (v1/v2) et calcul de fenêtre de passage
 ├── tests/
 │   ├── unit/
-│   │   └── telemetry.test.js  # Tests unitaires natifs Node.js (node --test)
+│   │   ├── coverage-report.test.js # Tests unitaires du générateur de couverture
+│   │   └── telemetry.test.js       # Tests unitaires natifs Node.js (node --test)
 │   └── e2e/
 │       └── station.spec.js    # Tests fonctionnels de bout en bout (Playwright)
 ├── package.json
@@ -57,6 +62,7 @@ Une alerte (`alert: true`) est déclenchée lorsque la batterie est inférieure 
 | Commande | Rôle | Outil |
 | :--- | :--- | :--- |
 | `npm run test:unit` | Exécute les tests unitaires sur le parseur et les fenêtres de passage | `node --test`[cite: 12] |
+| `npm run test:coverage` | Exécute les tests unitaires, mesure la couverture (`lcov`) et génère le badge SVG + rapport HTML | `node --test --experimental-test-coverage` |
 | `npm run test:e2e` | Exécute les tests fonctionnels dans un navigateur headless | Playwright[cite: 14] |
 | `npm test` | Enchaîne les tests unitaires puis les tests fonctionnels | `node --test` + Playwright[cite: 12, 14] |
 
@@ -66,12 +72,13 @@ Le workflow `.github/workflows/ci-cd.yml` est déclenché automatiquement à cha
 
 1. **Intégration & Vérification (`test-and-verify`) :**
    * Récupération des sources et installation des dépendances (`npm ci`).
-   * Exécution des tests unitaires (`npm run test:unit`).
+   * Exécution des tests unitaires avec mesure de couverture (`npm run test:coverage`) et génération locale de `badges/coverage.svg` et du rapport HTML (`coverage/site/`).
    * Exécution des tests fonctionnels (`npm run test:e2e`).
    * *Si un test échoue, le job s'arrête et bloque l'étape de déploiement.*
 2. **Déploiement continu (`deploy-pages`) :**
-   * Exécuté uniquement sur `push` vers `main` après réussite de `test-and-verify`.
-   * Publie le contenu de `src/` sur **GitHub Pages**.
+   * Exécuté uniquement après réussite de `test-and-verify`.
+   * Publie le badge SVG et le rapport de couverture sur la branche dédiée `gh-pages` (sans polluer l'historique de `main` ni recourir à un service tiers).
+   * Publie le contenu de `src/` ainsi que le rapport de couverture (`/coverage/`) sur **GitHub Pages**.
 
 ### Correspondance avec les environnements du cours
 

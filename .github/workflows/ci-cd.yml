@@ -35,8 +35,15 @@ jobs:
       - name: Installer les dépendances npm
         run: npm ci
 
-      - name: Exécuter les tests unitaires
-        run: npm run test:unit
+      - name: Exécuter les tests unitaires avec couverture
+        run: npm run test:coverage
+
+      - name: Publier l'artefact de couverture
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/site/
+          retention-days: 7
 
       - name: Installer Chromium (headless shell) et ses dépendances
         run: npx playwright install --with-deps --only-shell chromium
@@ -57,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     # Un déploiement en cours n'est jamais interrompu, les suivants attendent
@@ -73,13 +80,35 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Télécharger le rapport et le badge de couverture
+        uses: actions/download-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage-site
+
+      - name: Publier le badge et le rapport de couverture sur gh-pages
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: gh-pages
+          folder: coverage-site
+          clean: true
+
+      - name: Préparer le site statique (src/ + couverture)
+        run: |
+          mkdir -p _site/coverage
+          cp -R src/. _site/
+          cp -R coverage-site/. _site/coverage/
+          cp -R coverage-site/badges _site/badges
+
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Empaqueter les fichiers statiques (src/)
+      - name: Empaqueter les fichiers statiques (_site/)
         uses: actions/upload-pages-artifact@v5
         with:
-          path: "src"
+          path: "_site"
 
       - name: Déployer sur GitHub Pages
         id: deployment
