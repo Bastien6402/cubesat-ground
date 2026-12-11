@@ -56,3 +56,4 @@ Toute nouvelle fonctionnalité ou correction comportementale doit suivre la **do
 - `playwright-acceptance-tests` : rédaction, sélecteurs accessibles et débogage des tests E2E Playwright.
 - `telemetry-unit-tdd` : TDD unitaire sur le module de télémétrie et les règles métier avec `node:test`.
 - `ci-cd-pages-check` : contrôle de conformité CI/CD GitHub Actions et compatibilité GitHub Pages.
+- `self-hosted-coverage-badge` : mesure de couverture CI, génération locale du badge SVG et publication sur `gh-pages` + `README.md` sans service tiers.
