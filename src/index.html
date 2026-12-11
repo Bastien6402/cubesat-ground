@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CubeSat 3U — Station Sol MVP</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Station Sol CubeSat 3U — Réception Télémétrie</h1>
+
+      <section class="card">
+        <h2>Fenêtre de passage</h2>
+        <label for="elevation-input">Élévation antenne (°) :</label>
+        <input id="elevation-input" type="number" value="22" min="0" max="90" />
+        <p id="pass-status" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Injection / Décodage de trame</h2>
+        <form id="telemetry-form">
+          <label for="telemetry-input">Trame brute :</label>
+          <input
+            id="telemetry-input"
+            type="text"
+            placeholder="Ex: SAT1|BAT:82|TEMP:23|MODE:NOMINAL"
+          />
+          <button type="submit">Décoder &amp; Archiver</button>
+        </form>
+        <p id="feedback" class="feedback" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Journal télémétrie</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Satellite</th>
+              <th>Format</th>
+              <th>Batterie</th>
+              <th>Température</th>
+              <th>Mode</th>
+              <th>État</th>
+            </tr>
+          </thead>
+          <tbody id="telemetry-rows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
